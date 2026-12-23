@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="google-site-verification" content="-ACDNGejh6CxP8lUr0L74rrdK13hZbe3QqFBHGk68yM" />
+  <meta name="theme-color" content="#16a34a" />
+  <title>NutriSpot : Know your bite Before you bite</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="nutrispot-mark.png" type="image/png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body class="no-bottom-nav">
+
+  <!-- Demo Notice Strip -->
+  <div class="demo-strip">
+    <span class="demo-pill" data-i18n="demo_badge">DEMO DATA</span>
+    <span id="backendStatusText">Connecting to NutriSpot cloud database...</span>
+    <button class="chip-btn" style="min-height:36px;padding:4px 10px;font-size:0.8rem;" onclick="resetDemoWithConfirm()">↻ Sync DB</button>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark"><img src="nutrispot-mark.png" alt="NutriSpot logo" /></span>
+        <span>Nutri<span>Spot</span></span>
+      </a>
+
+      <ul class="desktop-links">
+        <li><a href="index.html" class="active" data-i18n="nav_home">Home</a></li>
+        <li data-portal="student"><a href="student.html?screen=explore" data-i18n="nav_explore">Explore Messes</a></li>
+        <li><a href="#how" data-i18n="nav_about">About Us</a></li>
+        <li><a href="#contact" data-i18n="nav_contact">Contact</a></li>
+        <li data-portal="ngo"><a href="ngo.html" data-i18n="nav_ngo">NGO</a></li>
+        <li data-portal="admin"><a href="admin.html" data-i18n="nav_admin">Admin</a></li>
+      </ul>
+
+      <div class="topbar-controls">
+        <select class="lang-select" aria-label="Language" onchange="setLanguage(this.value)">
+          <option value="en">EN</option>
+          <option value="hi">हिंदी</option>
+          <option value="mr">मराठी</option>
+        </select>
+        <button class="icon-btn theme-toggle-btn" onclick="toggleTheme()" title="Switch theme" data-i18n-title="theme_toggle">☀️</button>
+        <button class="btn btn-primary btn-sm topbar-auth-btn" onclick="openAuthSheet('student','login')" data-i18n="nav_login">Log in</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Hero Section -->
+    <section class="hero">
+      <div class="container">
+        <div class="hero-layout">
+          <div class="hero-logo-card">
+            <img src="nutrispot-logo.jpg" alt="NutriSpot – Mess Finder – Know your bite before you bite." />
+          </div>
+          <div class="hero-copy">
+            <div class="badge badge-veg" data-i18n="hero_badge">Smart mess discovery &amp; nutrition tracking</div>
+            <h1>
+              <span data-i18n="hero_title_1">NutriSpot : Know your bite</span><br />
+              <span class="hl" data-i18n="hero_title_2">Before you bite</span>
+            </h1>
+            <p class="hero-sub" data-i18n="hero_subtitle">
+              Discover nearby college messes, compare menus, nutrition per meal, serving weights, prices and waiting times — and share leftover food with verified NGOs.
+            </p>
+          </div>
+        </div>
+
+        <!-- Search Bar -->
+        <form class="search-bar" onsubmit="handleLandingSearch(event)">
+          <input id="landingSearchInput" class="input" type="search" placeholder="Search messes near your college..." data-i18n-placeholder="search_placeholder" />
+          <button type="submit" class="btn btn-primary" data-i18n="search_btn">Find Messes</button>
+        </form>
+
+        <!-- Logged-in Single Portal Card (shown ONLY when logged in; hides portal switching) -->
+        <div id="loggedInPortalCard" class="hidden"></div>
+
+        <!-- Role Selection Cards (hidden when logged in!) -->
+        <div id="guestRoleSelection">
+          <div class="stack grid-roles">
+            <div class="role-card student">
+              <div class="role-ico">🎓</div>
+              <h2 data-i18n="role_student_title">Continue as Student</h2>
+              <p class="text-muted" data-i18n="role_student_desc">Find affordable meals, check today's menu, waiting time, compare messes and track your budget.</p>
+              <div class="btn-row mt-1">
+                <a href="student.html" class="btn btn-primary" data-i18n="explore_now">Explore Now →</a>
+                <button class="btn btn-secondary" onclick="openAuthSheet('student','login')" data-i18n="nav_login">Log in</button>
+              </div>
+            </div>
+
+            <div class="role-card owner">
+              <div class="role-ico">👨‍🍳</div>
+              <h2 data-i18n="role_owner_title">Continue as Mess Owner</h2>
+              <p class="text-muted" data-i18n="role_owner_desc">Manage menu, serving weights, waiting time, bookings, QR passes and donate extra food.</p>
+              <div class="btn-row mt-1">
+                <a href="owner.html" class="btn btn-amber" data-i18n="owner_portal">Owner Portal →</a>
+                <button class="btn btn-secondary" onclick="openAuthSheet('owner','login')" data-i18n="nav_login">Log in</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex-between flex-wrap mt-2" style="gap:10px;">
+            <a href="javascript:void(0)" class="text-accent fw-700" onclick="openAuthSheet('ngo','register')">🤝 <span data-i18n="role_ngo_link">Register as NGO (collect surplus food)</span> →</a>
+            <div class="btn-row" style="flex:0 0 auto;">
+              <a href="ngo.html" class="chip-btn">🤝 <span data-i18n="ngo_portal">NGO Portal</span></a>
+              <a href="admin.html" class="chip-btn">🛡️ <span data-i18n="role_admin_link">Admin Panel</span></a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Service Mode Portals: Dine-In, Takeaway & Delivery -->
+        <div id="serviceModesStrip" class="mt-2">
+          <div class="text-sm fw-700 mb-1" data-i18n="service_modes_title">Choose How You Eat</div>
+          <div class="mode-portal-grid">
+            <a href="student.html?screen=explore&mode=dine-in" class="mode-portal-card">
+              <span class="m-ico">🪑</span>
+              <span data-i18n="dine_in">Dine-In</span>
+              <span class="m-sub" data-i18n="dine_in_sub">Live wait time</span>
+            </a>
+            <a href="student.html?screen=explore&mode=takeaway" class="mode-portal-card">
+              <span class="m-ico">🥡</span>
+              <span data-i18n="takeaway">Takeaway</span>
+              <span class="m-sub" data-i18n="takeaway_sub">Pick up packed</span>
+            </a>
+            <a href="student.html?screen=explore&mode=delivery" class="mode-portal-card">
+              <span class="m-ico">🛵</span>
+              <span data-i18n="delivery">Delivery</span>
+              <span class="m-sub" data-i18n="delivery_sub">To hostel / PG</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="mt-2">
+          <button class="btn btn-outline btn-sm install-app-btn" onclick="promptInstallApp()">📲 <span data-i18n="install_app">Add to Home Screen</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Live Food Waste Saved Impact Counter (Only Collected Listings!) -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="impact-card">
+          <div class="flex-between flex-wrap mb-1">
+            <h3>🌱 <span data-i18n="impact_title">Food Waste Saved Together</span></h3>
+            <span class="demo-pill" data-i18n="demo_badge">DEMO DATA</span>
+          </div>
+          <div class="grid-2 mt-1">
+            <div class="stat-box">
+              <div class="s-val text-green" id="publicImpactKg">0 kg</div>
+              <div class="s-lbl" data-i18n="impact_kg">kg food saved</div>
+            </div>
+            <div class="stat-box">
+              <div class="s-val text-accent" id="publicImpactServings">0</div>
+              <div class="s-lbl" data-i18n="impact_servings">servings donated</div>
+            </div>
+          </div>
+          <p class="text-xs text-muted mt-1" data-i18n="impact_note">Counted only from collected surplus listings.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Featured Messes -->
+    <section class="section">
+      <div class="container">
+        <div class="flex-between flex-wrap section-head">
+          <div>
+            <h2 data-i18n="featured_title">Featured Messes</h2>
+            <p class="text-muted">Top-rated campus messes with live status &amp; wait time</p>
+          </div>
+          <a href="student.html?screen=explore" class="btn btn-outline btn-sm" data-i18n="see_all">See All 8 →</a>
+        </div>
+        <div id="featuredMessesList" class="grid-auto"></div>
+      </div>
+    </section>
+
+    <!-- Popular Food Categories -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="categories_title">Food Categories</h2>
+          <p>Tap a category to filter nearby messes in 1 tap</p>
+        </div>
+        <div class="grid-2" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr));">
+          <a href="student.html?screen=explore&cat=veg" class="card" style="text-align:center;">
+            <div style="font-size:1.8rem;">🌱</div>
+            <div class="fw-700 mt-1">Pure Veg</div>
+          </a>
+          <a href="student.html?screen=explore&cat=non-veg" class="card" style="text-align:center;">
+            <div style="font-size:1.8rem;">🍗</div>
+            <div class="fw-700 mt-1">Non-Veg</div>
+          </a>
+          <a href="student.html?screen=explore&cat=both" class="card" style="text-align:center;">
+            <div style="font-size:1.8rem;">🍱</div>
+            <div class="fw-700 mt-1">Both</div>
+          </a>
+          <a href="student.html?screen=explore&tag=jain" class="card" style="text-align:center;">
+            <div style="font-size:1.8rem;">🕊️</div>
+            <div class="fw-700 mt-1">Jain Options</div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- How It Works & Why Choose -->
+    <section class="section" id="how">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="how_title">How NutriSpot Works</h2>
+        </div>
+        <div class="grid-auto">
+          <div class="card">
+            <div class="badge badge-accent mb-1">Step 1</div>
+            <h3>Search &amp; Compare</h3>
+            <p class="text-muted text-sm mt-1">Check live menus with serving weight (g, ml, pcs), open/closed status and waiting time.</p>
+          </div>
+          <div class="card">
+            <div class="badge badge-accent mb-1">Step 2</div>
+            <h3>Eat Smarter</h3>
+            <p class="text-muted text-sm mt-1">Use "Am I Eating Today?" so messes cook the right amount and track your monthly budget.</p>
+          </div>
+          <div class="card">
+            <div class="badge badge-veg mb-1">Step 3</div>
+            <h3>Share Surplus Food</h3>
+            <p class="text-muted text-sm mt-1">Owners list fresh untouched leftovers for Admin-approved NGOs before safe-by time.</p>
+          </div>
+        </div>
+
+        <div class="section-head mt-2" style="padding-top:20px;">
+          <h2 data-i18n="why_title">Why Choose NutriSpot</h2>
+        </div>
+        <div class="grid-auto">
+          <div class="card-soft"><strong>⚖️ Honest Serving Weights</strong><p class="text-sm text-muted">Know rice in grams, dal in ml and chapatis in pieces before you pay.</p></div>
+          <div class="card-soft"><strong>⏱️ Live Wait Time</strong><p class="text-sm text-muted">Auto-hidden after 30 minutes so you never see stale data.</p></div>
+          <div class="card-soft"><strong>🛡️ Verified Reviews Only</strong><p class="text-sm text-muted">Only students with completed bookings or scanned QR passes can review.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Demo Testimonials -->
+    <section class="section section-alt">
+      <div class="container">
+        <div class="flex-between flex-wrap section-head">
+          <h2 data-i18n="testimonials_title">Student Stories</h2>
+          <span class="demo-pill" data-i18n="demo_badge">DEMO DATA</span>
+        </div>
+        <div class="grid-auto">
+          <div class="card">
+            <p>"Checking the lunch photo and wait time on my phone saved me 20 minutes between lectures."</p>
+            <p class="text-sm text-muted mt-1 fw-700">— Aditya D., COEP (Demo)</p>
+          </div>
+          <div class="card">
+            <p>"Tapping 'Am I Eating Today?' helped our mess cook less extra rice and donate leftovers easily."</p>
+            <p class="text-sm text-muted mt-1 fw-700">— Sneha K., MIT (Demo)</p>
+          </div>
+          <div class="card">
+            <p>"Mess Battle compares monthly price and serving weight clearly on my phone screen."</p>
+            <p class="text-sm text-muted mt-1 fw-700">— Pranav P., Hostel B (Demo)</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer" id="contact">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <img src="nutrispot-logo.jpg" alt="NutriSpot – Mess Finder" class="footer-logo-img" loading="lazy" />
+          <div class="brand mb-1"><span class="brand-mark"><img src="nutrispot-mark.png" alt="NutriSpot" /></span><span>Nutri<span>Spot</span></span></div>
+          <p data-i18n="brand_tagline">NutriSpot : Know your bite Before you bite</p>
+          <p class="text-xs mt-1">Mess Finder · First-Year Engineering EDI Project</p>
+        </div>
+        <div id="footerPagesCol">
+          <h4>Pages</h4>
+          <ul class="footer-links">
+            <li data-portal="student"><a href="student.html">Student App</a></li>
+            <li data-portal="owner"><a href="owner.html">Owner App</a></li>
+            <li data-portal="ngo"><a href="ngo.html">NGO Portal</a></li>
+            <li data-portal="admin"><a href="admin.html">Admin Panel</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Contact</h4>
+          <ul class="footer-links">
+            <li><a href="mailto:bhaveshagrawal107@gmail.com">bhaveshagrawal107@gmail.com</a></li>
+            <li><a href="tel:+919579127967">+91 95791 27967</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4>Food Safety</h4>
+          <p class="text-xs" data-i18n="fssai_surplus_note">Donors and NGOs must follow FSSAI surplus food rules. Donate only fresh, untouched leftover food (never plate waste).</p>
+          <div class="badge-row mt-1">
+            <a href="javascript:void(0)" class="badge badge-muted" onclick="showToast('Demo Instagram link')">Instagram</a>
+            <a href="javascript:void(0)" class="badge badge-muted" onclick="showToast('Demo YouTube link')">YouTube</a>
+          </div>
+        </div>
+      </div>
+      <div class="divider"></div>
+      <p class="text-xs">© 2026 NutriSpot · Mess Finder · All sample listings are labelled DEMO DATA.</p>
+    </div>
+  </footer>
+
+  <script src="i18n.js"></script>
+  <script src="data.js"></script>
+  <script src="database.js"></script>
+  <script src="indb-data.js"></script>
+  <script src="nutrition.js"></script>
+  <script src="app.js"></script>
+  <script>
+    function handleLandingSearch(e) {
+      e.preventDefault();
+      const q = document.getElementById("landingSearchInput").value.trim();
+      window.location.href = `student.html?screen=explore${q ? "&q=" + encodeURIComponent(q) : ""}`;
+    }
+
+    function renderLanding() {
+      // Lock portal selection once logged in as any role!
+      const currentUser = DB.getCurrentUser();
+      const guestRoles = document.getElementById("guestRoleSelection");
+      const loggedCard = document.getElementById("loggedInPortalCard");
+      const modeStrip = document.getElementById("serviceModesStrip");
+      const footerPages = document.getElementById("footerPagesCol");
+      if (currentUser && currentUser.role) {
+        if (guestRoles) guestRoles.classList.add("hidden");
+        if (loggedCard) {
+          loggedCard.classList.remove("hidden");
+          loggedCard.innerHTML = `
+            <div class="role-card student">
+              <div class="badge badge-veg">Signed in as ${escapeHTML(getRoleDisplayName(currentUser.role))}</div>
+              <h2>Welcome, ${escapeHTML(currentUser.name || currentUser.orgName || getRoleDisplayName(currentUser.role))}</h2>
+              <p class="text-sm text-muted">To switch to a different portal, log out first.</p>
+              <div class="btn-row mt-1">
+                <a href="${getPortalURL(currentUser.role)}" class="btn btn-primary">${t("my_portal")}</a>
+                <button class="btn btn-secondary" onclick="logoutAll()">${t("nav_logout")}</button>
+              </div>
+            </div>
+          `;
+        }
+        // Only students browse Dine-In / Takeaway / Delivery mode cards
+        if (modeStrip) modeStrip.classList.toggle("hidden", currentUser.role !== "student");
+        if (footerPages) {
+          footerPages.querySelectorAll("[data-portal]").forEach((li) => {
+            li.classList.toggle("hidden", li.getAttribute("data-portal") !== currentUser.role);
+          });
+        }
+      } else {
+        if (guestRoles) guestRoles.classList.remove("hidden");
+        if (loggedCard) loggedCard.classList.add("hidden");
+        if (modeStrip) modeStrip.classList.remove("hidden");
+      }
+
+      const impact = DB.getImpactStats();
+      document.getElementById("publicImpactKg").textContent = impact.kg + " kg";
+      document.getElementById("publicImpactServings").textContent = impact.servings;
+
+      const messes = DB.getMesses().slice(0, 3);
+      document.getElementById("featuredMessesList").innerHTML = messes.map((m) => {
+        const st = getMessOpenStatus(m);
+        const wait = getVisibleWaitTime(m);
+        const lunchPhoto = getTodaysMealPhoto(m, "lunch") || getTodaysMealPhoto(m, "breakfast");
+        const imgUrl = lunchPhoto ? lunchPhoto.url : m.coverImage;
+        const catBadge = m.category === "veg" ? "badge-veg" : m.category === "non-veg" ? "badge-nonveg" : "badge-both";
+        const catText = m.category === "veg" ? t("pure_veg") : m.category === "non-veg" ? t("non_veg") : t("both");
+        return `
+          <article class="mess-card">
+            <div class="mess-photo-wrap">
+              <img src="${escapeHTML(imgUrl)}" alt="${escapeHTML(m.name)}" loading="lazy" />
+              <div class="photo-top-left">
+                <span class="badge ${catBadge}">${catText}</span>
+                <span class="badge ${st.badgeClass}">${escapeHTML(st.label)}</span>
+              </div>
+              <div class="photo-bottom-left">
+                ${lunchPhoto ? `<span class="photo-tag">📸 Today ${escapeHTML(lunchPhoto.time)}</span>` : ""}
+                ${wait ? `<span class="photo-tag">⏱️ ${escapeHTML(wait.label)}</span>` : ""}
+              </div>
+            </div>
+            <div class="mess-body">
+              <div class="mess-title-row">
+                <h3>${escapeHTML(m.name)}</h3>
+                <span class="rating-pill">★ ${m.rating || "New"}</span>
+              </div>
+              <div class="meta-line">
+                <span>📍 ${escapeHTML(m.landmark)} (${m.distanceKm} km)</span>
+                <span class="demo-pill">${t("demo_badge")}</span>
+              </div>
+              <div class="badge-row">
+                ${renderServiceModeBadges(m)}
+              </div>
+              <div class="price-strip">
+                <div><div class="p-lbl">${t("per_plate")}</div><div class="p-val">${money(m.pricing.perPlate)}</div></div>
+                <div><div class="p-lbl">${t("monthly")}</div><div class="p-val text-accent">${money(m.pricing.monthly)}</div></div>
+              </div>
+              <a href="student.html?screen=explore&mess=${encodeURIComponent(m.id)}" class="btn btn-primary btn-block">${t("view_details")} →</a>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    document.addEventListener("DOMContentLoaded", renderLanding);
+    window.addEventListener("messfinder:langchange", renderLanding);
+    window.addEventListener("nutrispot:synced", renderLanding);
+  </script>
+</body>
+</html>

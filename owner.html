@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#16a34a" />
+  <title>Owner – NutriSpot</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="nutrispot-mark.png" type="image/png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark"><img src="nutrispot-mark.png" alt="NutriSpot logo" /></span>
+        <span>Nutri<span>Spot</span></span>
+      </a>
+
+      <ul class="desktop-links">
+        <li><a href="index.html" data-i18n="nav_home">Home</a></li>
+        <li data-portal="owner"><a href="owner.html" class="active" data-i18n="nav_owner">Mess Owner</a></li>
+      </ul>
+
+      <div class="topbar-controls">
+        <select class="lang-select" aria-label="Language" onchange="setLanguage(this.value)">
+          <option value="en">EN</option>
+          <option value="hi">हिंदी</option>
+          <option value="mr">मराठी</option>
+        </select>
+        <button class="icon-btn theme-toggle-btn" onclick="toggleTheme()" title="Switch theme">☀️</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding-top:14px;">
+    <section id="o-screen-home" class="stack"></section>
+    <section id="o-screen-menu" class="stack hidden"></section>
+    <section id="o-screen-bookings" class="stack hidden"></section>
+    <section id="o-screen-surplus" class="stack hidden"></section>
+    <section id="o-screen-profile" class="stack hidden"></section>
+  </main>
+
+  <!-- Mobile Bottom Navigation (5 items exact: Home, Menu, Bookings, Surplus, Profile) -->
+  <nav class="bottom-nav" aria-label="Owner navigation">
+    <button class="bnav-btn active" data-screen="home" onclick="goOwnerScreen('home')">
+      <span class="bnav-ico">🏠</span>
+      <span data-i18n="o_nav_home">Home</span>
+    </button>
+    <button class="bnav-btn" data-screen="menu" onclick="goOwnerScreen('menu')">
+      <span class="bnav-ico">📋</span>
+      <span data-i18n="o_nav_menu">Menu</span>
+    </button>
+    <button class="bnav-btn" data-screen="bookings" onclick="goOwnerScreen('bookings')">
+      <span class="bnav-ico">🎟️</span>
+      <span data-i18n="o_nav_bookings">Bookings</span>
+    </button>
+    <button class="bnav-btn" data-screen="surplus" onclick="goOwnerScreen('surplus')">
+      <span class="bnav-ico">♻️</span>
+      <span data-i18n="o_nav_surplus">Surplus</span>
+    </button>
+    <button class="bnav-btn" data-screen="profile" onclick="goOwnerScreen('profile')">
+      <span class="bnav-ico">👤</span>
+      <span data-i18n="o_nav_profile">Profile</span>
+    </button>
+  </nav>
+
+  <script src="i18n.js"></script>
+  <script src="data.js"></script>
+  <script src="database.js"></script>
+  <script src="indb-data.js"></script>
+  <script src="nutrition.js"></script>
+  <script src="app.js"></script>
+  <script src="owner.js"></script>
+</body>
+</html>

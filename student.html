@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#16a34a" />
+  <title>Student – NutriSpot</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="nutrispot-mark.png" type="image/png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand">
+        <span class="brand-mark"><img src="nutrispot-mark.png" alt="NutriSpot logo" /></span>
+        <span>Nutri<span>Spot</span></span>
+      </a>
+
+      <ul class="desktop-links">
+        <li><a href="index.html" data-i18n="nav_home">Home</a></li>
+        <li data-portal="student"><a href="student.html" class="active" data-i18n="nav_student">Student</a></li>
+      </ul>
+
+      <div class="topbar-controls">
+        <button class="icon-btn" id="notifBtn" onclick="openNotificationsSheet()" aria-label="Notifications">🔔<span id="notifDot" class="text-accent hidden">•</span></button>
+        <select class="lang-select" aria-label="Language" onchange="setLanguage(this.value)">
+          <option value="en">EN</option>
+          <option value="hi">हिंदी</option>
+          <option value="mr">मराठी</option>
+        </select>
+        <button class="icon-btn theme-toggle-btn" onclick="toggleTheme()" title="Switch theme">☀️</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding-top:14px;">
+    <!-- Screen 1: HOME -->
+    <section id="screen-home" class="stack"></section>
+
+    <!-- Screen 2: EXPLORE (with slide-up filters + Mess Battle) -->
+    <section id="screen-explore" class="stack hidden"></section>
+
+    <!-- Screen 3: TODAY (Today's Menu + Menu Voting) -->
+    <section id="screen-today" class="stack hidden"></section>
+
+    <!-- Screen 4: SAVED (Favorites, Recent, QR Passes, Subscription Compare) -->
+    <section id="screen-saved" class="stack hidden"></section>
+
+    <!-- Screen 5: PROFILE (Budget Tracker, Meal Pause, Account) -->
+    <section id="screen-profile" class="stack hidden"></section>
+  </main>
+
+  <!-- Mobile Bottom Navigation (5 items exact: Home, Explore, Today, Saved, Profile) -->
+  <nav class="bottom-nav" aria-label="Student navigation">
+    <button class="bnav-btn active" data-screen="home" onclick="goStudentScreen('home')">
+      <span class="bnav-ico">🏠</span>
+      <span data-i18n="s_nav_home">Home</span>
+    </button>
+    <button class="bnav-btn" data-screen="explore" onclick="goStudentScreen('explore')">
+      <span class="bnav-ico">🔍</span>
+      <span data-i18n="s_nav_explore">Explore</span>
+    </button>
+    <button class="bnav-btn" data-screen="today" onclick="goStudentScreen('today')">
+      <span class="bnav-ico">🍽️</span>
+      <span data-i18n="s_nav_today">Today</span>
+    </button>
+    <button class="bnav-btn" data-screen="saved" onclick="goStudentScreen('saved')">
+      <span class="bnav-ico">❤️</span>
+      <span data-i18n="s_nav_saved">Saved</span>
+    </button>
+    <button class="bnav-btn" data-screen="profile" onclick="goStudentScreen('profile')">
+      <span class="bnav-ico">👤</span>
+      <span data-i18n="s_nav_profile">Profile</span>
+    </button>
+  </nav>
+
+  <script src="i18n.js"></script>
+  <script src="data.js"></script>
+  <script src="database.js"></script>
+  <script src="indb-data.js"></script>
+  <script src="nutrition.js"></script>
+  <script src="app.js"></script>
+  <script src="student.js"></script>
+</body>
+</html>

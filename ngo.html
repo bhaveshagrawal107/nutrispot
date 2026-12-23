@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#16a34a" />
+  <title>NGO Portal – NutriSpot</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" href="nutrispot-mark.png" type="image/png" />
+  <link rel="apple-touch-icon" href="icon-192.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="index.html" class="brand"><span class="brand-mark"><img src="nutrispot-mark.png" alt="NutriSpot logo" /></span><span>Nutri<span>Spot</span></span></a>
+      <ul class="desktop-links">
+        <li><a href="index.html" data-i18n="nav_home">Home</a></li>
+        <li data-portal="ngo"><a href="ngo.html" class="active" data-i18n="nav_ngo">NGO</a></li>
+      </ul>
+      <div class="topbar-controls">
+        <select class="lang-select" aria-label="Language" onchange="setLanguage(this.value)">
+          <option value="en">EN</option><option value="hi">हिंदी</option><option value="mr">मराठी</option>
+        </select>
+        <button class="icon-btn theme-toggle-btn" onclick="toggleTheme()" title="Switch theme">☀️</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" style="padding-top:14px;">
+    <section id="ngoContent" class="stack"></section>
+  </main>
+
+  <nav class="bottom-nav cols-4" aria-label="NGO navigation">
+    <button class="bnav-btn active" data-tab="available" onclick="ngoTab='available';renderNGO()"><span class="bnav-ico">🍲</span><span>Available</span></button>
+    <button class="bnav-btn" data-tab="claimed" onclick="ngoTab='claimed';renderNGO()"><span class="bnav-ico">🚚</span><span>My Pickups</span></button>
+    <button class="bnav-btn" data-tab="impact" onclick="ngoTab='impact';renderNGO()"><span class="bnav-ico">🌱</span><span>Impact</span></button>
+    <button class="bnav-btn" data-tab="profile" onclick="ngoTab='profile';renderNGO()"><span class="bnav-ico">👤</span><span>Profile</span></button>
+  </nav>
+
+  <script src="i18n.js"></script>
+  <script src="data.js"></script>
+  <script src="database.js"></script>
+  <script src="app.js"></script>
+  <script src="ngo.js"></script>
+</body>
+</html>
