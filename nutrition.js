@@ -397,7 +397,11 @@ function renderNutritionGridHTML(values, statusMap = {}, opts = {}) {
 
 // Call server-side Netlify Function for AI estimate (NEVER puts API keys in client code!)
 async function requestAINutritionEstimate({ dishName, servingGrams, category, description }) {
-  const res = await fetch("/api/estimate-nutrition", {
+  const apiBase = (typeof window !== "undefined" && window.NUTRISPOT_API_BASE)
+    || (typeof location !== "undefined" && location.hostname === "bhaveshagrawal107.github.io"
+      ? "https://nutrispot-app.netlify.app"
+      : "");
+  const res = await fetch(`${apiBase}/api/estimate-nutrition`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ dishName, servingGrams, category, description })
