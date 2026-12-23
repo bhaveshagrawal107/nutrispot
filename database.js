@@ -7,10 +7,20 @@
 //   *    /api/db/*              (authenticated, role-checked Postgres writes)
 //
 // Security:
-// - ZERO passwords or auth tokens are ever stored in LocalStorage!
+// - ZERO passwords are ever stored in LocalStorage or SessionStorage!
+// - On Netlify (same-origin): uses HttpOnly; SameSite=Lax; Secure cookies only.
+// - On GitHub Pages (bhaveshagrawal107.github.io): routes /api/* to the live
+//   Netlify Postgres backend using an opaque SHA-256-hashed Bearer session token
+//   stored in sessionStorage (cleared on logout or tab close).
 // - In-memory cache holds the latest server snapshot so UI renders smoothly.
 // - Falls back to read-only sample seed ONLY if opened directly via file://.
 // ==========================================================================
+
+const NUTRISPOT_API_BASE = (typeof location !== "undefined" && location.hostname === "bhaveshagrawal107.github.io")
+  ? "https://nutrispot-app.netlify.app"
+  : "";
+const NUTRISPOT_BEARER_KEY = "ns_session_bearer";
+if (typeof window !== "undefined") window.NUTRISPOT_API_BASE = NUTRISPOT_API_BASE;
 
 const DB = {
   backend: "connecting", // "netlify-database" | "offline" | "connecting"
@@ -53,17 +63,64 @@ const DB = {
     return this.backend === "netlify-database";
   },
 
+  isCrossOrigin() {
+    return Boolean(NUTRISPOT_API_BASE);
+  },
+
+  _getBearer() {
+    if (!this.isCrossOrigin()) return "";
+    try { return sessionStorage.getItem(NUTRISPOT_BEARER_KEY) || ""; } catch (e) { return ""; }
+  },
+
+  _setBearer(token) {
+    if (!this.isCrossOrigin()) return;
+    try {
+      if (token) sessionStorage.setItem(NUTRISPOT_BEARER_KEY, token);
+      else sessionStorage.removeItem(NUTRISPOT_BEARER_KEY);
+    } catch (e) {}
+  },
+
+  resolveMediaUrl(url) {
+    if (typeof url === "string" && url.startsWith("/api/media/") && this.isCrossOrigin()) {
+      return NUTRISPOT_API_BASE + url;
+    }
+    return url;
+  },
+
+  _normalizeMediaUrls(obj) {
+    if (!this.isCrossOrigin() || !obj) return obj;
+    if (Array.isArray(obj)) return obj.map((v) => this._normalizeMediaUrls(v));
+    if (typeof obj === "string") return this.resolveMediaUrl(obj);
+    if (typeof obj === "object") {
+      for (const k of Object.keys(obj)) {
+        if (typeof obj[k] === "string" && obj[k].startsWith("/api/media/")) {
+          obj[k] = this.resolveMediaUrl(obj[k]);
+        } else if (obj[k] && typeof obj[k] === "object") {
+          this._normalizeMediaUrls(obj[k]);
+        }
+      }
+    }
+    return obj;
+  },
+
   async _api(path, { method = "GET", body = undefined } = {}) {
+    const cross = this.isCrossOrigin();
+    const url = (cross && path.startsWith("/api/")) ? (NUTRISPOT_API_BASE + path) : path;
     const opts = {
       method,
-      credentials: "same-origin",
+      credentials: cross ? "omit" : "same-origin",
       headers: {}
     };
+    if (cross) {
+      opts.headers["X-Auth-Transport"] = "bearer";
+      const tok = this._getBearer();
+      if (tok) opts.headers["Authorization"] = `Bearer ${tok}`;
+    }
     if (body !== undefined) {
       opts.headers["Content-Type"] = "application/json";
       opts.body = JSON.stringify(body);
     }
-    const res = await fetch(path, opts);
+    const res = await fetch(url, opts);
     let data = null;
     try { data = await res.json(); } catch (e) {}
     if (!res.ok) {
@@ -77,11 +134,14 @@ const DB = {
   async sync() {
     try {
       const snap = await this._api("/api/bootstrap");
+      if (this.isCrossOrigin() && !snap.user) this._setBearer("");
+      const messes = Array.isArray(snap.messes) ? this._normalizeMediaUrls(snap.messes) : [];
+      const surplus = Array.isArray(snap.surplus) ? this._normalizeMediaUrls(snap.surplus) : [];
       this._state = {
         user: snap.user || null,
-        messes: Array.isArray(snap.messes) ? snap.messes : [],
+        messes,
         ngos: Array.isArray(snap.ngos) ? snap.ngos : [],
-        surplus: Array.isArray(snap.surplus) ? snap.surplus : [],
+        surplus,
         bookings: Array.isArray(snap.bookings) ? snap.bookings : [],
         attendance: Array.isArray(snap.attendance) ? snap.attendance : [],
         wasteLogs: Array.isArray(snap.wasteLogs) ? snap.wasteLogs : [],
@@ -127,24 +187,28 @@ const DB = {
 
   async login(email, password, role) {
     const res = await this._api("/api/auth/login", { method: "POST", body: { email, password, role } });
+    if (res && res.sessionToken) this._setBearer(res.sessionToken);
     await this.sync();
     return res.user;
   },
 
   async demoLogin(role) {
     const res = await this._api("/api/auth/demo", { method: "POST", body: { role } });
+    if (res && res.sessionToken) this._setBearer(res.sessionToken);
     await this.sync();
     return res.user;
   },
 
   async register(payload) {
     const res = await this._api("/api/auth/register", { method: "POST", body: payload });
+    if (res && res.sessionToken) this._setBearer(res.sessionToken);
     await this.sync();
     return res.user;
   },
 
   async logout() {
     try { await this._api("/api/auth/logout", { method: "POST" }); } catch (e) {}
+    this._setBearer("");
     this._state.user = null;
     await this.sync();
   },
@@ -457,7 +521,7 @@ const DB = {
   },
   async uploadPhoto(dataUrl, folder = "meals") {
     const res = await this._api("/api/media/upload", { method: "POST", body: { dataUrl, folder } });
-    return res.url; // e.g. /api/media/meals/img-xxxx.jpg
+    return this.resolveMediaUrl(res.url); // e.g. /api/media/meals/img-xxxx.jpg
   },
   async requestEmailVerify() {
     return this._api("/api/auth/request-verify", { method: "POST" });
