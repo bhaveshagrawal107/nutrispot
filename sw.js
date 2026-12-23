@@ -3,7 +3,7 @@
 // Never caches /api/* requests so Postgres reads/writes are always live!
 // ==========================================================================
 
-const CACHE_NAME = "nutrispot-v12";
+const CACHE_NAME = "nutrispot-v13";
 const SHELL_FILES = [
   "./index.html",
   "./student.html",
